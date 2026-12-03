@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Consulta de Endereço via CEP</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Cadastro de Endereço</h1>
+    <p>Informe o CEP para preencher os campos automaticamente.</p>
+    <form id="form-cep">
+      <div class="grupo-busca">
+        <input type="text" id="cep" placeholder="Somente números (ex: 01001000)" maxlength="8" required>
+        <button type="submit">Buscar</button>
+      </div>
+      <span id="mensagem-erro" class="erro"></span>
+      <label for="logradouro">Rua / Avenida</label>
+      <input type="text" id="logradouro" readonly>
+      <label for="bairro">Bairro</label>
+      <input type="text" id="bairro" readonly>
+      <div class="linha-dupla">
+        <div>
+          <label for="localidade">Cidade</label>
+          <input type="text" id="localidade" readonly>
+        </div>
+        <div>
+          <label for="uf">Estado (UF)</label>
+          <input type="text" id="uf" readonly>
+        </div>
+      </div>
+    </form>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
