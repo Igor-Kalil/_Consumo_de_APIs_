@@ -1,44 +1,67 @@
-const formCep = document.getElementById('form-cep');
-const spanErro = document.getElementById('mensagem-erro');
+// 1. CAPTURA DOS ELEMENTOS DO DOM
+const form = document.getElementById('formulario-endereco');
+const campoCep = document.getElementById('campo-cep');
+const mensagemStatus = document.getElementById('mensagem-status');
+const campoLogradouro = document.getElementById('campo-logradouro');
+const campoBairro = document.getElementById('campo-bairro');
+const campoCidade = document.getElementById('campo-cidade');
+const campoEstado = document.getElementById('campo-estado');
+const campoNumero = document.getElementById('campo-numero');
 
-formCep.addEventListener('submit', async (evento) => {
-  evento.preventDefault(); // Evita o recarregamento padrão do formulário
-  spanErro.textContent = '';
+// 2. ESCUTA DO EVENTO DE SUBMISSÃO (CLIQUE NO BOTÃO OU ENTER NO CAMPO)
+form.addEventListener('submit', async (evento) => {
+  evento.preventDefault(); // Impede o recarregamento automático da página
+  mensagemStatus.textContent = '';
+  mensagemStatus.className = 'mensagem';
 
-  // Remove caracteres não numéricos caso o usuário digite hífen
-  const cep = document.getElementById('cep').value.replace(/\D/g, '');
+  // Sanitização: remove caracteres não numéricos (ex: traço ou espaço)
+  const cepLimpo = campoCep.value.replace(/\D/g, '');
 
-  if (cep.length !== 8) {
-    spanErro.textContent = 'Informe um CEP válido contendo 8 dígitos.';
+  if (cepLimpo.length !== 8) {
+    exibirMensagem('O CEP informado deve conter exatamente 8 dígitos.', 'erro');
+    limparCamposEndereco();
     return;
   }
 
+  const url = `https://viacep.com.br/ws/${cepLimpo}/json/`;
+
   try {
-    const url = `https://viacep.com.br/ws/${cep}/json/`;
-    // 1º await: aguarda os cabeçalhos da resposta HTTP
+    exibirMensagem('Consultando CEP nos servidores...', 'carregando');
+    // 1º await: Aguarda o servidor do ViaCEP conectar e responder cabeçalho HTTP
     const resposta = await fetch(url);
-    // 2º await: converte o corpo da resposta de texto JSON para objeto JS
+    // 2º await: Converte o texto JSON bruto em um Objeto JavaScript navegável
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
     const dados = await resposta.json();
 
+    // Checagem defensiva: ViaCEP responde HTTP 200 com { erro: true } em falha
     if (dados.erro) {
-      spanErro.textContent = 'CEP não localizado na base nacional.';
-      limparFormulario();
+      exibirMensagem('CEP não encontrado na base de dados nacional.', 'erro');
+      limparCamposEndereco();
       return;
     }
 
-    document.getElementById('logradouro').value = dados.logradouro;
-    document.getElementById('bairro').value = dados.bairro;
-    document.getElementById('localidade').value = dados.localidade;
-    document.getElementById('uf').value = dados.uf;
+    // Preenchimento dos dados retornados nos campos do formulário
+    campoLogradouro.value = dados.logradouro;
+    campoBairro.value = dados.bairro;
+    campoCidade.value = dados.localidade;
+    campoEstado.value = dados.uf;
+    mensagemStatus.textContent = '';
+    campoNumero.focus(); // Direciona o foco para o aluno preencher o número
   } catch (erro) {
-    console.error('Falha na requisição:', erro);
-    spanErro.textContent = 'Erro de conexão ao consultar o serviço ViaCEP.';
+    console.error('Falha de conexão com a API:', erro);
+    exibirMensagem('Não foi possível consultar o CEP. Verifique sua conexão e tente novamente.', 'erro');
+    limparCamposEndereco();
   }
 });
 
-function limparFormulario() {
-  document.getElementById('logradouro').value = '';
-  document.getElementById('bairro').value = '';
-  document.getElementById('localidade').value = '';
-  document.getElementById('uf').value = '';
+function limparCamposEndereco() {
+  campoLogradouro.value = '';
+  campoBairro.value = '';
+  campoCidade.value = '';
+  campoEstado.value = '';
+}
+
+function exibirMensagem(texto, tipo) {
+  mensagemStatus.textContent = texto;
+  mensagemStatus.className = `mensagem ${tipo}`;
 }
